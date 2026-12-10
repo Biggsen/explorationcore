@@ -92,8 +92,14 @@ Nether totals:
 
 - `regions.total` is the count of `kind: region`
 - `hearts.total` is the count of `kind: heart`
+- `structures` uses the same map shape as `overworld.structures`
 
-The nether section has no villages, nerves, or structures.
+The nether section has no villages or nerves. Structure keys such as
+`fortress`, `bastion_remnant`, and `ruined_portal` belong under
+`nether.structures` when the export counted them in the nether.
+`ruined_portal` may appear under both worlds; each world's catalogue
+and counters stay separate. A missing `nether.structures` map is an
+empty catalogue.
 
 Example shape. The numbers here illustrate the file. They are not the
 figures to write. The export counts those figures.
@@ -133,12 +139,25 @@ overworld:
     trail_ruins:
       name: "Trail Ruins"
       total: 19
+    ruined_portal:
+      name: "Ruined Portals"
+      total: 14
 
 nether:
   regions:
     total: 18
   hearts:
     total: 8
+  structures:
+    fortress:
+      name: "Fortresses"
+      total: 6
+    bastion_remnant:
+      name: "Bastions"
+      total: 4
+    ruined_portal:
+      name: "Ruined Portals"
+      total: 10
 ```
 
 A structure key is included only when its counted total is at least
@@ -219,8 +238,12 @@ cannot hold them.
 
 -   Nether regions discovered / total
 -   Nether hearts discovered / total
+-   When `nether.structures` is present, a Structures subheading and
+    one line per entry under that map, in file order
 
-There is no overall Nether progress line.
+There is no overall Nether progress line. Nether structure progress
+stays under its own Structures subheading and does not change the
+Nether heading percentage.
 
 #### Counting
 
@@ -232,10 +255,13 @@ database file belongs to one server.
 -   Villages: `world=overworld` and `entity_type=village`
 -   Hearts: `world=overworld` and `entity_type=heart`
 -   Nerves: `world=overworld` and `entity_type=nerve`
--   A structure line: `world=overworld`, `entity_type=structure`, and
-    `structure_type` equal to that entry's key
+-   An overworld structure line: `world=overworld`,
+    `entity_type=structure`, and `structure_type` equal to that
+    entry's key
 -   Nether regions: `world=nether` and `entity_type=region`
 -   Nether hearts: `world=nether` and `entity_type=heart`
+-   A nether structure line: `world=nether`, `entity_type=structure`,
+    and `structure_type` equal to that entry's key
 
 Every configured line is shown, including when the discovered count
 is zero.
@@ -244,9 +270,9 @@ A discovered count may be higher than the configured total. Show both
 numbers. Do not cap the discovered count at the total.
 
 A structure row with an empty `structure_type` is logged and left out
-of the structure lines. A `structure_type` that has no entry in
-`totals.yml` is logged and left out. Neither case stops the book from
-opening.
+of the structure lines. A `structure_type` that has no entry in that
+row's world catalogue in `totals.yml` is logged and left out. Neither
+case stops the book from opening.
 
 A player with no discoveries still gets a book, with zero against
 each configured total.

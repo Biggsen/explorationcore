@@ -11,10 +11,12 @@ public record ExplorationTotals(
         int souls,
         List<StructureTotal> structures,
         int netherRegions,
-        int netherHearts
+        int netherHearts,
+        List<StructureTotal> netherStructures
 ) {
     public ExplorationTotals {
         structures = List.copyOf(structures);
+        netherStructures = List.copyOf(netherStructures);
     }
 
     /**

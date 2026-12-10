@@ -1,5 +1,16 @@
 # Release history
 
+## Unreleased
+
+Nether structures appear in the Exploration Journal. `totals.yml` may
+list `nether.structures` for fortresses, bastions, and ruined portals.
+Those lines sit on the Nether summary page under a Structures
+subheading. Overworld and nether ruined portals stay separate:
+`%explorationcore_ruined_portals_found%` counts the overworld only, and
+`%explorationcore_nether_ruined_portals_found%` counts the nether.
+`%explorationcore_fortresses_found%` and
+`%explorationcore_bastion_remnants_found%` count those families.
+
 ## 1.6.0
 
 13 November 2026. Stable release.

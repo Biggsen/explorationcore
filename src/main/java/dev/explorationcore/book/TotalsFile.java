@@ -36,31 +36,41 @@ public final class TotalsFile {
                 readTotal(overworld, "overworld.hearts"),
                 readTotal(overworld, "overworld.nerves"),
                 readOptionalTotal(overworld, "overworld.souls"),
-                readStructures(overworld.get("structures")),
+                readStructures(overworld.get("structures"), "overworld.structures"),
                 readTotal(nether, "nether.regions"),
-                readTotal(nether, "nether.hearts")
+                readTotal(nether, "nether.hearts"),
+                readOptionalStructures(nether, "nether.structures")
         );
     }
 
-    private static List<StructureTotal> readStructures(Object value) throws TotalsException {
-        Map<String, Object> structures = map(value, "overworld.structures");
+    private static List<StructureTotal> readOptionalStructures(Map<String, Object> parent, String path)
+            throws TotalsException {
+        String field = path.substring(path.lastIndexOf('.') + 1);
+        if (!parent.containsKey(field)) {
+            return List.of();
+        }
+        return readStructures(parent.get(field), path);
+    }
+
+    private static List<StructureTotal> readStructures(Object value, String path) throws TotalsException {
+        Map<String, Object> structures = map(value, path);
         List<StructureTotal> totals = new ArrayList<>();
         for (Map.Entry<String, Object> entry : structures.entrySet()) {
             String key = entry.getKey();
-            String path = "overworld.structures." + key;
-            Map<String, Object> body = map(entry.getValue(), path);
+            String entryPath = path + "." + key;
+            Map<String, Object> body = map(entry.getValue(), entryPath);
             if (!body.containsKey("name")) {
-                throw new TotalsException(path + ".name is missing");
+                throw new TotalsException(entryPath + ".name is missing");
             }
             Object nameValue = body.get("name");
             if (!(nameValue instanceof String name) || name.isBlank()) {
-                throw new TotalsException(path + ".name must be a non-blank string");
+                throw new TotalsException(entryPath + ".name must be a non-blank string");
             }
-            int total = readInteger(body.get("total"), path + ".total");
+            int total = readInteger(body.get("total"), entryPath + ".total");
             if (total < 1) {
-                throw new TotalsException(path + ".total must be at least 1");
+                throw new TotalsException(entryPath + ".total must be at least 1");
             }
-            totals.add(new StructureTotal(key, name, readShort(body, path), total));
+            totals.add(new StructureTotal(key, name, readShort(body, entryPath), total));
         }
         return totals;
     }

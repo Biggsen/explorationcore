@@ -54,7 +54,7 @@ class ExplorationBookTest {
 
     @Test
     void soulsCountInTheOverworldTotalAndListAlphabetically() {
-        ExplorationTotals totals = new ExplorationTotals(1, 0, 0, 0, 0, 2, List.of(), 0, 0);
+        ExplorationTotals totals = new ExplorationTotals(1, 0, 0, 0, 0, 2, List.of(), 0, 0, List.of());
         assertEquals(3, totals.available());
         List<DiscoveryEntry> rows = List.of(
                 new DiscoveryEntry("overworld", "soul", null, "soul_of_zeta", "Zeta"),
@@ -133,7 +133,7 @@ class ExplorationBookTest {
                 new StructureTotal("shipwreck", "Shipwrecks", 126),
                 new StructureTotal("trail_ruins", "Trail Ruins", 19)
         );
-        ExplorationTotals totals = new ExplorationTotals(28, 0, 50, 28, 28, 0, structures, 9, 9);
+        ExplorationTotals totals = new ExplorationTotals(28, 0, 50, 28, 28, 0, structures, 9, 9, List.of());
         PreparedBook book = ExplorationBook.prepare("Lowothra", totals, List.of());
 
         assertEquals(3, book.pages().size());
@@ -193,8 +193,7 @@ class ExplorationBookTest {
                 0,
                 0,
                 List.of(new StructureTotal("shipwreck", "Shipwrecks", 40)),
-                0,
-                0
+                0, 0, List.of()
         );
         PreparedBook book = ExplorationBook.prepare("Lowothra", totals, List.of(
                 new DiscoveryEntry("overworld", "region", null, "alpha", "Alpha")
@@ -207,7 +206,7 @@ class ExplorationBookTest {
 
     @Test
     void noStructurePageWhenTheFileHasNone() {
-        ExplorationTotals totals = new ExplorationTotals(1, 0, 1, 1, 1, 0, List.of(), 1, 1);
+        ExplorationTotals totals = new ExplorationTotals(1, 0, 1, 1, 1, 0, List.of(), 1, 1, List.of());
         PreparedBook book = ExplorationBook.prepare("Lowothra", totals, List.of());
 
         assertEquals(2, book.pages().size());
@@ -220,7 +219,7 @@ class ExplorationBookTest {
                 new StructureTotal("buried_treasure", "Buried Treasures", "Treasures", 89),
                 new StructureTotal("woodland_mansion", "Woodland Mansions", "WL Mansions", 3),
                 new StructureTotal("desert_well", "Desert Wells", 1)
-        ), 1, 1);
+        ), 1, 1, List.of());
         PreparedBook book = ExplorationBook.prepare("Lowothra", totals, List.of());
 
         assertEquals(String.join("\n",
@@ -232,6 +231,67 @@ class ExplorationBookTest {
         ), text(book, 1));
         assertFalse(text(book, 1).contains("Buried"));
         assertFalse(text(book, 1).contains("Woodland"));
+    }
+
+    @Test
+    void netherStructuresAreCountedByWorldAndListedOnTheNetherPage() {
+        ExplorationTotals totals = new ExplorationTotals(
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                List.of(new StructureTotal("ruined_portal", "Ruined Portals", 5)),
+                2,
+                1,
+                List.of(
+                        new StructureTotal("fortress", "Fortresses", 6),
+                        new StructureTotal("bastion_remnant", "Bastions", 4),
+                        new StructureTotal("ruined_portal", "Ruined Portals", 10)
+                )
+        );
+        List<DiscoveryEntry> rows = List.of(
+                new DiscoveryEntry("overworld", "structure", "ruined_portal", "meadow", "Meadow Gate"),
+                new DiscoveryEntry("nether", "structure", "ruined_portal", "cinder", "Cinder Gate"),
+                new DiscoveryEntry("nether", "structure", "ruined_portal", "ash", "Ash Gate"),
+                new DiscoveryEntry("nether", "structure", "fortress", "ember", "Ember Keep"),
+                new DiscoveryEntry("nether", "structure", "bastion_remnant", "bastion", "Ash Bastion"),
+                new DiscoveryEntry("nether", "structure", "ancient_city", "wrong", "Deep Hall")
+        );
+        PreparedBook book = ExplorationBook.prepare("Lowothra", totals, rows);
+
+        assertEquals(String.join("\n",
+                "Structures (20%)",
+                "",
+                BookText.countedLine("Ruined Portals", "1/5")
+        ), text(book, 1));
+        assertEquals(String.join("\n",
+                "Nether (0%)",
+                "",
+                BookText.countedLine("Regions", "0/2"),
+                BookText.countedLine("Hearts", "0/1"),
+                "",
+                "Structures (20%)",
+                "",
+                BookText.countedLine("Fortresses", "1/6"),
+                BookText.countedLine("Bastions", "1/4"),
+                BookText.countedLine("Ruined Portals", "2/10")
+        ), text(book, 2));
+        assertTrue(joined(book).contains("Ember Keep"));
+        assertTrue(joined(book).contains("Ash Bastion"));
+        assertTrue(joined(book).contains("Cinder Gate"));
+        assertTrue(joined(book).contains("Meadow Gate"));
+        assertFalse(joined(book).contains("Deep Hall"));
+        assertEquals(List.of("Left out structure_type ancient_city (1 discovery): no totals.yml entry"), book.notices());
+    }
+
+    private static String joined(PreparedBook book) {
+        StringBuilder text = new StringBuilder();
+        for (List<BookLine> page : book.pages()) {
+            text.append(BookLine.join(page)).append('\n');
+        }
+        return text.toString();
     }
 
     private static String text(PreparedBook book, int page) {
@@ -280,8 +340,7 @@ class ExplorationBookTest {
                         new StructureTotal("shipwreck", "Shipwrecks", 126),
                         new StructureTotal("ancient_city", "Ancient Cities", 12)
                 ),
-                9,
-                9
+                9, 9, List.of()
         );
     }
 }

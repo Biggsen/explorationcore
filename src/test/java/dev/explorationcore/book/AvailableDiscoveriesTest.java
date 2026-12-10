@@ -30,8 +30,7 @@ class AvailableDiscoveriesTest {
                 5,
                 6,
                 List.of(new StructureTotal("shipwreck", "Shipwrecks", 100)),
-                7,
-                8
+                7, 8, List.of()
         );
 
         assertEquals(36, totals.available());

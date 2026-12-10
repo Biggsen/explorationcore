@@ -53,10 +53,16 @@ public final class JournalFixtures {
                         new StructureTotal("ocean_ruin", "Ocean Ruins", 169),
                         new StructureTotal("pillager_outpost", "Pillager Outposts", 8),
                         new StructureTotal("shipwreck", "Shipwrecks", 126),
-                        new StructureTotal("trail_ruins", "Trail Ruins", 19)
+                        new StructureTotal("trail_ruins", "Trail Ruins", 19),
+                        new StructureTotal("ruined_portal", "Ruined Portals", 14)
                 ),
                 18,
-                8
+                8,
+                List.of(
+                        new StructureTotal("fortress", "Fortresses", 6),
+                        new StructureTotal("bastion_remnant", "Bastions", 4),
+                        new StructureTotal("ruined_portal", "Ruined Portals", 10)
+                )
         );
     }
 
@@ -93,6 +99,10 @@ public final class JournalFixtures {
         rows.add(entry("nether", "heart", "cinder-heart", "Cinder Heart"));
         rows.add(entry("nether", "heart", "vein-heart", "Vein Heart"));
         rows.add(entry("nether", "village", "ignored", "Ignored Village"));
+        rows.add(entry("nether", "structure", "fort-ember", "Ember Keep", "fortress"));
+        rows.add(entry("nether", "structure", "bastion-ash", "Ash Bastion", "bastion_remnant"));
+        rows.add(entry("nether", "structure", "portal-cinder", "Cinder Gate", "ruined_portal"));
+        rows.add(entry("overworld", "structure", "portal-meadow", "Meadow Gate", "ruined_portal"));
         return rows;
     }
 

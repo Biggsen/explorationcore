@@ -35,7 +35,7 @@ class StructureCounterCatalogTest {
                 DiscoveryCounters builtin = DiscoveryCounters.builtin();
 
                 assertTrue(loaded.accepted());
-                assertEquals(13, loaded.familyCount());
+                assertEquals(15, loaded.familyCount());
                 assertEquals(builtin.names(), loaded.names());
                 assertTrue(records(logger).isEmpty());
             }
@@ -76,7 +76,7 @@ class StructureCounterCatalogTest {
 
         assertTrue(counters.accepted());
         assertEquals(0, counters.familyCount());
-        assertEquals(10, counters.names().size());
+        assertEquals(11, counters.names().size());
         assertTrue(counters.known("structures_found"));
         assertFalse(counters.known("shipwrecks_found"));
         assertTrue(records(logger).isEmpty());
@@ -121,7 +121,7 @@ class StructureCounterCatalogTest {
     private static void assertRejected(DiscoveryCounters counters, Logger logger, String message) {
         assertFalse(counters.accepted());
         assertEquals(0, counters.familyCount());
-        assertEquals(10, counters.names().size());
+        assertEquals(11, counters.names().size());
         assertTrue(counters.known("total_discovered"));
         List<LogRecord> records = records(logger);
         assertEquals(1, records.size());
