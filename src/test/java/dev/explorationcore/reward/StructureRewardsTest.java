@@ -42,6 +42,8 @@ class StructureRewardsTest {
         assertEquals(80, rewards.configuredXp("pillager_outpost"));
         assertEquals(80, rewards.configuredXp("ruined_portal"));
         assertEquals(200, rewards.configuredXp("trail_ruins"));
+        assertEquals(250, rewards.configuredXp("fortress"));
+        assertEquals(300, rewards.configuredXp("bastion_remnant"));
         assertEquals(0, rewards.configuredXp("swamp_hut"));
         assertEquals(0, rewards.configuredXp("woodland_mansion"));
         assertEquals(50, rewards.configuredClaimblocks("ancient_city"));
@@ -55,6 +57,8 @@ class StructureRewardsTest {
         assertEquals(10, rewards.configuredClaimblocks("ruined_portal"));
         assertEquals(10, rewards.configuredClaimblocks("shipwreck"));
         assertEquals(25, rewards.configuredClaimblocks("trail_ruins"));
+        assertEquals(30, rewards.configuredClaimblocks("fortress"));
+        assertEquals(35, rewards.configuredClaimblocks("bastion_remnant"));
         assertEquals(0, rewards.configuredClaimblocks("swamp_hut"));
     }
 

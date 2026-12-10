@@ -55,6 +55,12 @@ rewards:
     trail_ruins:
       xp: 200
       claimblocks: 25
+    fortress:
+      xp: 250
+      claimblocks: 30
+    bastion_remnant:
+      xp: 300
+      claimblocks: 35
 
 # A crate for a region, village, heart, nerve, or soul the moment it is first recorded.
 # A water discovery uses the region crate for that world.

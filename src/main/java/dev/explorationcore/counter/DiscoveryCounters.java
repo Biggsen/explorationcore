@@ -18,6 +18,10 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public final class DiscoveryCounters {
+    private static final String RUINED_PORTAL = "ruined_portal";
+    private static final String RUINED_PORTALS_FOUND = "ruined_portals_found";
+    private static final String NETHER_RUINED_PORTALS_FOUND = "nether_ruined_portals_found";
+
     private static final Set<String> MAIN = Set.of(
             "total_discovered",
             "regions_discovered",
@@ -28,7 +32,8 @@ public final class DiscoveryCounters {
             "souls_discovered",
             "nether_regions_discovered",
             "nether_hearts_discovered",
-            "structures_found"
+            "structures_found",
+            NETHER_RUINED_PORTALS_FOUND
     );
 
     private static final Map<String, String> BUILTIN = Map.ofEntries(
@@ -40,11 +45,13 @@ public final class DiscoveryCounters {
             Map.entry("jungle_temples_found", "jungle_temple"),
             Map.entry("ocean_ruins_found", "ocean_ruin"),
             Map.entry("pillager_outposts_found", "pillager_outpost"),
-            Map.entry("ruined_portals_found", "ruined_portal"),
+            Map.entry(RUINED_PORTALS_FOUND, RUINED_PORTAL),
             Map.entry("shipwrecks_found", "shipwreck"),
             Map.entry("trail_ruins_found", "trail_ruins"),
             Map.entry("swamp_huts_found", "swamp_hut"),
-            Map.entry("woodland_mansions_found", "woodland_mansion")
+            Map.entry("woodland_mansions_found", "woodland_mansion"),
+            Map.entry("fortresses_found", "fortress"),
+            Map.entry("bastion_remnants_found", "bastion_remnant")
     );
 
     private final Map<String, String> families;
@@ -178,9 +185,20 @@ public final class DiscoveryCounters {
             case "structure" -> {
                 affected.add("structures_found");
                 if (structureType != null && !structureType.isBlank()) {
-                    String family = countersByType.get(structureType);
-                    if (family != null) {
-                        affected.add(family);
+                    if (RUINED_PORTAL.equals(structureType)) {
+                        if ("overworld".equals(world)) {
+                            String family = countersByType.get(structureType);
+                            if (family != null) {
+                                affected.add(family);
+                            }
+                        } else if ("nether".equals(world)) {
+                            affected.add(NETHER_RUINED_PORTALS_FOUND);
+                        }
+                    } else {
+                        String family = countersByType.get(structureType);
+                        if (family != null) {
+                            affected.add(family);
+                        }
                     }
                 }
             }
@@ -215,7 +233,14 @@ public final class DiscoveryCounters {
             case "nether_regions_discovered" -> sum(tallies, "nether", "region");
             case "nether_hearts_discovered" -> sum(tallies, "nether", "heart");
             case "structures_found" -> sumType(tallies, "structure");
-            default -> sumStructure(tallies, families.get(name));
+            case NETHER_RUINED_PORTALS_FOUND -> sumStructure(tallies, "nether", RUINED_PORTAL);
+            default -> {
+                String structureType = families.get(name);
+                if (RUINED_PORTAL.equals(structureType)) {
+                    yield sumStructure(tallies, "overworld", RUINED_PORTAL);
+                }
+                yield sumStructure(tallies, structureType);
+            }
         };
     }
 
@@ -283,6 +308,18 @@ public final class DiscoveryCounters {
         long total = 0;
         for (PlayerTally tally : tallies) {
             if ("structure".equals(tally.entityType()) && structureType.equals(tally.structureType())) {
+                total += tally.count();
+            }
+        }
+        return total;
+    }
+
+    private static long sumStructure(List<PlayerTally> tallies, String world, String structureType) {
+        long total = 0;
+        for (PlayerTally tally : tallies) {
+            if (world.equals(tally.world())
+                    && "structure".equals(tally.entityType())
+                    && structureType.equals(tally.structureType())) {
                 total += tally.count();
             }
         }

@@ -165,6 +165,9 @@ class ExplorationJournalTest {
         );
         assertEquals(anchored("Nether Regions found", BookText.rule(), "Ashen Veins", "Sakonotur", ExplorationBook.SUMMARY_LINK), texts(pageStarting(partial, "Nether Regions found", 0)));
         assertEquals(anchored("Nether Hearts found", BookText.rule(), "Ash Heart", "Cinder Heart", "Vein Heart", ExplorationBook.SUMMARY_LINK), texts(pageStarting(partial, "Nether Hearts found", 0)));
+        assertEquals(anchored("Fortresses found", BookText.rule(), "Ember Keep", ExplorationBook.SUMMARY_LINK), texts(pageStarting(partial, "Fortresses found", 0)));
+        assertEquals(anchored("Bastions found", BookText.rule(), "Ash Bastion", ExplorationBook.SUMMARY_LINK), texts(pageStarting(partial, "Bastions found", 0)));
+        assertEquals(2, pagesStarting(partial, "Ruined Portals found").size());
         assertNull(line(partial.pages().get(0), "Nerves").page());
         assertEquals(
                 anchored("Souls found", BookText.rule(), "Ash", "Bram", ExplorationBook.SUMMARY_LINK),
@@ -231,13 +234,12 @@ class ExplorationJournalTest {
                         new StructureTotal("shipwreck", "Shipwrecks", 126),
                         new StructureTotal("ancient_city", "Ancient Cities", 12)
                 ),
-                9,
-                9
+                9, 9, List.of()
         );
     }
 
     private static ExplorationTotals bareTotals() {
-        return new ExplorationTotals(1, 0, 1, 1, 1, 0, List.of(), 1, 1);
+        return new ExplorationTotals(1, 0, 1, 1, 1, 0, List.of(), 1, 1, List.of());
     }
 
     private static List<BookLine> pageStarting(PreparedBook book, String header, int occurrence) {

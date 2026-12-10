@@ -52,7 +52,7 @@ public final class ExplorationBook {
         int structuresAvailable = 0;
         List<Draft> structureLines = new ArrayList<>();
         for (StructureTotal structure : totals.structures()) {
-            List<DiscoveryEntry> found = matchingStructure(rows, structure.key());
+            List<DiscoveryEntry> found = matchingStructure(rows, "overworld", structure.key());
             structuresFound += found.size();
             structuresAvailable += structure.total();
             String label = structure.label();
@@ -68,6 +68,19 @@ public final class ExplorationBook {
         int netherHeartSection = sections.size();
         sections.add(new Section("Nether Hearts", netherHearts));
 
+        long netherStructuresFound = 0;
+        int netherStructuresAvailable = 0;
+        List<Draft> netherStructureLines = new ArrayList<>();
+        for (StructureTotal structure : totals.netherStructures()) {
+            List<DiscoveryEntry> found = matchingStructure(rows, "nether", structure.key());
+            netherStructuresFound += found.size();
+            netherStructuresAvailable += structure.total();
+            String label = structure.label();
+            int sectionIndex = sections.size();
+            sections.add(new Section(label, found));
+            netherStructureLines.add(counted(label, found.size(), structure.total(), sectionIndex));
+        }
+
         List<List<Draft>> summary = summaryDrafts(
                 serverName,
                 totals,
@@ -81,7 +94,10 @@ public final class ExplorationBook {
                 structuresAvailable,
                 structureLines,
                 counted("Regions", netherRegions.size(), totals.netherRegions(), netherRegionSection),
-                counted("Hearts", netherHearts.size(), totals.netherHearts(), netherHeartSection)
+                counted("Hearts", netherHearts.size(), totals.netherHearts(), netherHeartSection),
+                netherStructuresFound,
+                netherStructuresAvailable,
+                netherStructureLines
         );
 
         List<List<List<BookLine>>> lists = layout(sections, true);
@@ -133,7 +149,10 @@ public final class ExplorationBook {
             int structuresAvailable,
             List<Draft> structureLines,
             Draft netherRegions,
-            Draft netherHearts
+            Draft netherHearts,
+            long netherStructuresFound,
+            int netherStructuresAvailable,
+            List<Draft> netherStructureLines
     ) {
         List<List<Draft>> pages = new ArrayList<>();
         List<Draft> first = new ArrayList<>();
@@ -173,7 +192,13 @@ public final class ExplorationBook {
         nether.add(Draft.plain(""));
         nether.add(netherRegions);
         nether.add(netherHearts);
-        pages.add(nether);
+        if (!netherStructureLines.isEmpty()) {
+            nether.add(Draft.plain(""));
+            nether.add(Draft.plain(heading("Structures", netherStructuresFound, netherStructuresAvailable)));
+            nether.add(Draft.plain(""));
+            nether.addAll(netherStructureLines);
+        }
+        pages.addAll(paginateDrafts(nether));
         return pages;
     }
 
@@ -277,10 +302,10 @@ public final class ExplorationBook {
         return found;
     }
 
-    private static List<DiscoveryEntry> matchingStructure(List<DiscoveryEntry> rows, String key) {
+    private static List<DiscoveryEntry> matchingStructure(List<DiscoveryEntry> rows, String world, String key) {
         List<DiscoveryEntry> found = new ArrayList<>();
         for (DiscoveryEntry entry : rows) {
-            if ("overworld".equals(entry.world())
+            if (world.equals(entry.world())
                     && "structure".equals(entry.entityType())
                     && key.equals(entry.structureType())) {
                 found.add(entry);
@@ -291,9 +316,13 @@ public final class ExplorationBook {
     }
 
     private static List<String> notices(ExplorationTotals totals, List<DiscoveryEntry> rows) {
-        Set<String> keys = new HashSet<>();
+        Set<String> overworldKeys = new HashSet<>();
         for (StructureTotal structure : totals.structures()) {
-            keys.add(structure.key());
+            overworldKeys.add(structure.key());
+        }
+        Set<String> netherKeys = new HashSet<>();
+        for (StructureTotal structure : totals.netherStructures()) {
+            netherKeys.add(structure.key());
         }
         long empty = 0;
         TreeMap<String, Long> unknown = new TreeMap<>();
@@ -304,7 +333,14 @@ public final class ExplorationBook {
             String structureType = entry.structureType();
             if (structureType == null || structureType.isBlank()) {
                 empty++;
-            } else if (!keys.contains(structureType)) {
+                continue;
+            }
+            Set<String> keys = switch (entry.world() == null ? "" : entry.world()) {
+                case "overworld" -> overworldKeys;
+                case "nether" -> netherKeys;
+                default -> Set.of();
+            };
+            if (!keys.contains(structureType)) {
                 unknown.merge(structureType, 1L, Long::sum);
             }
         }

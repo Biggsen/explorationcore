@@ -245,6 +245,15 @@ Structure whose label is `Inner Core` and whose `structureType` is
 console_command: explorationcore record %player% overworld structure inner_core SW5uZXIgQ29yZQ 0 ocean_ruin
 ```
 
+Nether fortress. World is `nether` and `structureType` is `fortress`.
+Bastions use `bastion_remnant`. Nether ruined portals use
+`ruined_portal` on the nether world; overworld ruined portals keep the
+same `structureType` on the overworld world:
+
+``` text
+console_command: explorationcore record %player% nether structure ember_keep <encoded-label> 0 fortress
+```
+
 Nether region. World is `nether` on the command. Do not copy the
 overworld achievement placeholder from the EXPMETRIC state line:
 
@@ -265,6 +274,7 @@ Generate Lowothra and read one event in each of:
 -   `overworld-structures`
 -   `nether-regions`
 -   `nether-hearts`
+-   `nether-structures`
 -   `server-core` `first_join`
 
 For each discovery event, the record command is the first action. The

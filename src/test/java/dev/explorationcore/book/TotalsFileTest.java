@@ -55,6 +55,7 @@ class TotalsFileTest {
         assertEquals(0, totals.souls());
         assertEquals(9, totals.netherRegions());
         assertEquals(9, totals.netherHearts());
+        assertTrue(totals.netherStructures().isEmpty());
         assertEquals(2, totals.structures().size());
         assertEquals("shipwreck", totals.structures().get(0).key());
         assertEquals("Shipwrecks", totals.structures().get(0).name());
@@ -66,6 +67,49 @@ class TotalsFileTest {
         assertNull(totals.structures().get(1).shortLabel());
         assertEquals("Ancient Cities", totals.structures().get(1).label());
         assertEquals(171, totals.available());
+    }
+
+    @Test
+    void readsOptionalNetherStructuresInFileOrder() throws Exception {
+        ExplorationTotals totals = TotalsFile.load(write("""
+                overworld:
+                  regions:
+                    total: 1
+                  water_regions:
+                    total: 0
+                  villages:
+                    total: 0
+                  hearts:
+                    total: 0
+                  nerves:
+                    total: 0
+                  structures: {}
+                nether:
+                  regions:
+                    total: 2
+                  hearts:
+                    total: 3
+                  structures:
+                    fortress:
+                      name: Fortresses
+                      total: 6
+                    bastion_remnant:
+                      name: Bastions
+                      short: Bastions
+                      total: 4
+                    ruined_portal:
+                      name: Ruined Portals
+                      total: 10
+                """));
+
+        assertEquals(3, totals.netherStructures().size());
+        assertEquals("fortress", totals.netherStructures().get(0).key());
+        assertEquals("Fortresses", totals.netherStructures().get(0).label());
+        assertEquals(6, totals.netherStructures().get(0).total());
+        assertEquals("bastion_remnant", totals.netherStructures().get(1).key());
+        assertEquals("Bastions", totals.netherStructures().get(1).label());
+        assertEquals("ruined_portal", totals.netherStructures().get(2).key());
+        assertEquals(6, totals.available());
     }
 
     @Test
@@ -291,6 +335,29 @@ class TotalsFileTest {
                   hearts:
                     total: 0
                 """, "overworld.structures.ocean_ruin.short must be a non-blank string");
+        assertRejected("""
+                overworld:
+                  regions:
+                    total: 0
+                  water_regions:
+                    total: 0
+                  villages:
+                    total: 0
+                  hearts:
+                    total: 0
+                  nerves:
+                    total: 0
+                  structures: {}
+                nether:
+                  regions:
+                    total: 0
+                  hearts:
+                    total: 0
+                  structures:
+                    fortress:
+                      name: Fortresses
+                      total: 0
+                """, "nether.structures.fortress.total must be at least 1");
     }
 
     private void assertRejected(String yaml, String message) {

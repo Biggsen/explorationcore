@@ -18,7 +18,7 @@ class BookPagesTest {
     void serverNameIsBoldAndColored() {
         PreparedBook book = ExplorationBook.prepare(
                 "Lowothra",
-                new ExplorationTotals(1, 0, 1, 1, 1, 0, List.of(), 1, 1),
+                new ExplorationTotals(1, 0, 1, 1, 1, 0, List.of(), 1, 1, List.of()),
                 List.of()
         );
 
@@ -46,7 +46,7 @@ class BookPagesTest {
     void categoryLabelIsTheOnlyLinkedPartOfACountedLine() {
         PreparedBook book = ExplorationBook.prepare(
                 "Lowothra",
-                new ExplorationTotals(2, 0, 1, 1, 1, 0, List.of(), 1, 1),
+                new ExplorationTotals(2, 0, 1, 1, 1, 0, List.of(), 1, 1, List.of()),
                 List.of(new DiscoveryEntry("overworld", "region", null, "sakonotur", "Sakonotur"))
         );
         BookLine regions = null;

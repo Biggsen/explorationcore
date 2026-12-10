@@ -40,6 +40,9 @@ class DiscoveryCountersTest {
                 new PlayerTally("overworld", "structure", "ocean_ruin", 1),
                 new PlayerTally("overworld", "structure", "pillager_outpost", 1),
                 new PlayerTally("overworld", "structure", "ruined_portal", 1),
+                new PlayerTally("nether", "structure", "ruined_portal", 2),
+                new PlayerTally("nether", "structure", "fortress", 3),
+                new PlayerTally("nether", "structure", "bastion_remnant", 4),
                 new PlayerTally("overworld", "structure", "shipwreck", 1),
                 new PlayerTally("overworld", "structure", "trail_ruins", 1),
                 new PlayerTally("overworld", "structure", "swamp_hut", 1),
@@ -55,7 +58,7 @@ class DiscoveryCountersTest {
         assertEquals(2, COUNTERS.count(tallies, "souls_discovered"));
         assertEquals(6, COUNTERS.count(tallies, "nether_regions_discovered"));
         assertEquals(7, COUNTERS.count(tallies, "nether_hearts_discovered"));
-        assertEquals(19, COUNTERS.count(tallies, "structures_found"));
+        assertEquals(28, COUNTERS.count(tallies, "structures_found"));
         assertEquals(3, COUNTERS.count(tallies, "ancient_cities_found"));
         assertEquals(1, COUNTERS.count(tallies, "buried_treasures_found"));
         assertEquals(1, COUNTERS.count(tallies, "desert_pyramids_found"));
@@ -65,6 +68,9 @@ class DiscoveryCountersTest {
         assertEquals(1, COUNTERS.count(tallies, "ocean_ruins_found"));
         assertEquals(1, COUNTERS.count(tallies, "pillager_outposts_found"));
         assertEquals(1, COUNTERS.count(tallies, "ruined_portals_found"));
+        assertEquals(2, COUNTERS.count(tallies, "nether_ruined_portals_found"));
+        assertEquals(3, COUNTERS.count(tallies, "fortresses_found"));
+        assertEquals(4, COUNTERS.count(tallies, "bastion_remnants_found"));
         assertEquals(1, COUNTERS.count(tallies, "shipwrecks_found"));
         assertEquals(1, COUNTERS.count(tallies, "trail_ruins_found"));
         assertEquals(1, COUNTERS.count(tallies, "swamp_huts_found"));
@@ -73,7 +79,7 @@ class DiscoveryCountersTest {
 
     @Test
     void playerWithNoRowsIsZeroForEveryCounter() {
-        assertEquals(23, COUNTERS.names().size());
+        assertEquals(26, COUNTERS.names().size());
         for (String name : COUNTERS.names()) {
             assertTrue(COUNTERS.known(name));
             assertEquals(0, COUNTERS.count(List.of(), name));
@@ -105,6 +111,18 @@ class DiscoveryCountersTest {
         assertEquals(
                 List.of("structures_found", "shipwrecks_found"),
                 COUNTERS.affected("overworld", "structure", "shipwreck")
+        );
+        assertEquals(
+                List.of("structures_found", "ruined_portals_found"),
+                COUNTERS.affected("overworld", "structure", "ruined_portal")
+        );
+        assertEquals(
+                List.of("structures_found", "nether_ruined_portals_found"),
+                COUNTERS.affected("nether", "structure", "ruined_portal")
+        );
+        assertEquals(
+                List.of("structures_found", "fortresses_found"),
+                COUNTERS.affected("nether", "structure", "fortress")
         );
         assertEquals(List.of("structures_found"), COUNTERS.affected("nether", "structure", null));
         assertEquals(List.of("structures_found"), COUNTERS.affected("overworld", "structure", "custom_hut"));
